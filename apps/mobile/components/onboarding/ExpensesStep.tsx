@@ -141,8 +141,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: spacing.sm,
   },
-  cellHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  cellHeadStacked: { alignItems: 'flex-start' },
+  cellHead: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  cellHeadStacked: { flex: 0, alignItems: 'flex-start' },
   iconBubble: {
     width: 32,
     height: 32,
