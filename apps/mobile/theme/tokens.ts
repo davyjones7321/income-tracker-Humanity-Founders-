@@ -8,29 +8,29 @@ import type { TextStyle, ViewStyle } from 'react-native';
 export const colors = {
   paper: '#FFFCF8',
   paperDeep: '#FBF6EE',
-  surface: '#FFFFFF',
-  surfaceMuted: '#FAF6F0',
-  surfaceSunken: '#F4EEE5',
-  border: '#EAE4DA',
-  borderStrong: '#DCD3C5',
+  surface: 'rgba(255, 255, 255, 0.22)',
+  surfaceMuted: 'rgba(255, 255, 255, 0.14)',
+  surfaceSunken: 'rgba(255, 255, 255, 0.10)',
+  border: 'rgba(30, 41, 59, 0.12)',
+  borderStrong: 'rgba(30, 41, 59, 0.22)',
   overlay: 'rgba(30, 41, 59, 0.45)',
 
   teal: '#00C9B7',
   tealDeep: '#00786C',
   tealSoft: '#8FE9DF',
-  tealTint: '#E6FAF7',
+  tealTint: 'rgba(0, 201, 183, 0.13)',
 
   lavender: '#8B5CF6',
   lavenderSoft: '#B69CFF',
-  lavenderTint: '#F3EFFF',
+  lavenderTint: 'rgba(139, 92, 246, 0.12)',
 
   amber: '#F59E0B',
   amberSoft: '#FFD966',
-  amberTint: '#FFF9E6',
+  amberTint: 'rgba(245, 158, 11, 0.12)',
 
   coral: '#EF4444',
   coralSoft: '#FF829E',
-  coralTint: '#FFF0F3',
+  coralTint: 'rgba(239, 68, 68, 0.12)',
 
   ink: '#1E293B',
   inkMuted: '#64748B',
@@ -197,10 +197,10 @@ export const shadows = {
 export type Tone = 'positive' | 'info' | 'warning' | 'alert' | 'neutral';
 
 export const toneStyles: Record<Tone, { bg: string; fg: string; border: string; dot: string }> = {
-  positive: { bg: colors.tealTint, fg: colors.tealDeep, border: '#C8F2EC', dot: colors.teal },
-  info: { bg: colors.lavenderTint, fg: colors.lavender, border: '#E4D9FF', dot: colors.lavender },
-  warning: { bg: colors.amberTint, fg: '#A16207', border: '#FBE9B7', dot: colors.amber },
-  alert: { bg: colors.coralTint, fg: '#B91C1C', border: '#FFD5DE', dot: colors.coral },
+  positive: { bg: colors.tealTint, fg: colors.tealDeep, border: 'rgba(0, 201, 183, 0.30)', dot: colors.teal },
+  info: { bg: colors.lavenderTint, fg: colors.lavender, border: 'rgba(139, 92, 246, 0.28)', dot: colors.lavender },
+  warning: { bg: colors.amberTint, fg: '#A16207', border: 'rgba(245, 158, 11, 0.30)', dot: colors.amber },
+  alert: { bg: colors.coralTint, fg: '#B91C1C', border: 'rgba(239, 68, 68, 0.30)', dot: colors.coral },
   neutral: { bg: colors.surfaceMuted, fg: colors.inkMuted, border: colors.border, dot: colors.inkFaint },
 };
 

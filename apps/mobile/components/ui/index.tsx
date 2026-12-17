@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -66,8 +66,18 @@ export function Screen({
   ambient = true,
   footer,
 }: ScreenProps) {
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.scrollTo(0, 0);
+    }
+  }, []);
+
   const body = scroll ? (
     <ScrollView
+      ref={scrollRef}
       style={styles.flex}
       contentContainerStyle={[styles.screenContent, contentStyle]}
       showsVerticalScrollIndicator={false}
@@ -737,9 +747,10 @@ export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   fullWidth: { width: '100%' },
-  screen: { flex: 1, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.paper, overflow: 'hidden' },
   screenContent: {
     flexGrow: 1,
+    justifyContent: 'flex-start',
     paddingHorizontal: layout.screenPadding,
     paddingTop: spacing.lg,
     paddingBottom: spacing.xxxl,
@@ -749,7 +760,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenPadding,
     paddingBottom: spacing.md,
     paddingTop: spacing.sm,
-    backgroundColor: colors.paper,
+    backgroundColor: 'rgba(255, 252, 248, 0.25)',
   },
   blob: { position: 'absolute', borderRadius: 999 },
   blobTeal: {
@@ -771,16 +782,17 @@ const styles = StyleSheet.create({
   blobAmber: {
     width: 260,
     height: 260,
-    bottom: -120,
+    bottom: -90,
     left: -80,
     backgroundColor: colors.amberTint,
-    opacity: 0.6,
+    opacity: 0.35,
   },
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
+    ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' } as ViewStyle) : {}),
     ...shadows.card,
   },
   cardPadded: { padding: spacing.lg },
@@ -862,7 +874,7 @@ const styles = StyleSheet.create({
     minHeight: 54,
     paddingHorizontal: spacing.lg,
   },
-  inputShellFocused: { borderColor: colors.teal, backgroundColor: colors.white },
+  inputShellFocused: { borderColor: colors.teal, backgroundColor: 'rgba(255, 255, 255, 0.34)' },
   inputShellError: { borderColor: colors.coral },
   input: {
     flex: 1,

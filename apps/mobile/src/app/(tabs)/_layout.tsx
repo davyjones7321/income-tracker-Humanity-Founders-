@@ -17,12 +17,13 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.tealDeep,
         tabBarInactiveTintColor: colors.inkFaint,
         tabBarStyle: {
-          backgroundColor: colors.surface,
+          backgroundColor: 'rgba(255, 255, 255, 0.28)',
           borderTopColor: colors.border,
           borderTopWidth: 1,
           height: Platform.OS === 'ios' ? layout.tabBarHeight + 18 : layout.tabBarHeight,
           paddingTop: 7,
           paddingBottom: Platform.OS === 'ios' ? 18 : 9,
+          ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as object) : {}),
         },
         tabBarLabelStyle: {
           fontFamily,

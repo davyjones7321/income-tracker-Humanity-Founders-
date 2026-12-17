@@ -83,15 +83,15 @@ export function AuthDivider({ label }: { label: string }) {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: spacing.md },
+  content: { paddingTop: spacing.sm, justifyContent: 'flex-start' },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.xxl,
+    marginBottom: spacing.lg,
   },
   spacer: { width: 42 },
-  heading: { marginBottom: spacing.xl },
+  heading: { marginBottom: spacing.lg },
   subtitle: { marginTop: spacing.sm, maxWidth: 440 },
   notice: { marginBottom: spacing.lg },
   form: { gap: 0 },

@@ -62,7 +62,6 @@ export default function SplashScreen() {
       <ContentWidth>
         <View style={styles.topBar}>
           <Logo />
-          <Badge label="Private beta" tone="info" icon="lock-closed-outline" />
         </View>
 
         <View style={styles.stage}>
