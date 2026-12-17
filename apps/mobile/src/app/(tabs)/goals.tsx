@@ -392,8 +392,10 @@ export default function GoalsScreen() {
                 <View style={styles.goalHeader}>
                   <View style={styles.stmtInfo}>
                     <Ionicons name="document-text-outline" size={18} color={colors.tealDeep} />
-                    <View>
-                      <Text style={styles.goalTitle}>{st.filename}</Text>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={styles.goalTitle} numberOfLines={1} ellipsizeMode="middle">
+                        {st.filename}
+                      </Text>
                       <Text style={styles.caption}>
                         {st.transactionCount} transactions · {formatDate(st.createdAt)}
                       </Text>

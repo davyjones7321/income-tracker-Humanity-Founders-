@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import PaycheckRing3D from '@/components/three/PaycheckRing3D';
@@ -112,9 +113,11 @@ export default function MoneyScreen() {
     }
   }, [period, categoryFilter]);
 
-  useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+  useFocusEffect(
+    useCallback(() => {
+      void loadAll();
+    }, [loadAll]),
+  );
 
   const allocation = useMemo(() => {
     if (!dashboard) return { essentials: 55, savings: 20, spending: 25 };

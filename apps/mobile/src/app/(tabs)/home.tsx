@@ -23,7 +23,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { api, ApiError } from '@/services/api';
 import { formatMoney, formatPercent } from '@/services/format';
-import type { Dashboard, Insight } from '@/services/types';
+import type { Dashboard, Insight, MonthlyPeriodKey } from '@/services/types';
 import { colors, radius, shadows, spacing, typography } from '@/theme/tokens';
 
 const TONE_MAP: Record<Insight['tone'], 'positive' | 'info' | 'warning' | 'alert'> = {
@@ -47,12 +47,13 @@ export default function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mood, setMood] = useState<NemoMood>('idle');
+  const [period, setPeriod] = useState<MonthlyPeriodKey>('this_month');
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await api.finance.dashboard('this_month');
+      const data = await api.finance.dashboard(period);
       setDashboard(data);
       setMood(moodForBalance(data.available, data.income.total));
     } catch (caught) {
@@ -60,7 +61,7 @@ export default function HomeScreen() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [period]);
 
   useFocusEffect(
     useCallback(() => {
@@ -112,6 +113,40 @@ export default function HomeScreen() {
           />
         ) : dashboard ? (
           <>
+            <View style={{ flexDirection: 'row', gap: spacing.xs, marginBottom: spacing.md }}>
+              {(
+                [
+                  { key: 'this_month', label: 'This month' },
+                  { key: 'last_month', label: 'Last month' },
+                ] as const
+              ).map((p) => {
+                const active = period === p.key;
+                return (
+                  <Pressable
+                    key={p.key}
+                    onPress={() => setPeriod(p.key)}
+                    style={{
+                      paddingHorizontal: 14,
+                      paddingVertical: 7,
+                      borderRadius: radius.pill,
+                      borderWidth: 1,
+                      borderColor: active ? colors.teal : colors.border,
+                      backgroundColor: active ? colors.tealTint : 'transparent',
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        fontWeight: active ? '700' : '600',
+                        color: active ? colors.tealDeep : colors.inkMuted,
+                      }}
+                    >
+                      {p.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
             <View style={styles.stageCard}>
               <View style={styles.stageGlow} />
               <View style={styles.stageCopy}>
