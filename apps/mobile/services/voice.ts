@@ -1,3 +1,7 @@
+import * as Speech from 'expo-speech';
+import { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
+import { Platform } from 'react-native';
+
 import { CHALLENGE_OPTIONS, GOAL_OPTIONS } from './onboarding';
 import type { OnboardingDraft, OnboardingStepId } from './onboarding';
 import type { ExpenseCategory, PayFrequency } from './types';
@@ -58,7 +62,32 @@ function speechWindow(): SpeechWindow | null {
   return window as unknown as SpeechWindow;
 }
 
+export function speakPrompt(text: string): void {
+  if (!text) return;
+  try {
+    Speech.stop();
+    Speech.speak(text, { language: 'en-US', rate: 0.98 });
+  } catch {
+    // Ignore TTS failures on unsupported devices.
+  }
+}
+
+export function stopSpeaking(): void {
+  try {
+    Speech.stop();
+  } catch {
+    // Ignore TTS stop failures.
+  }
+}
+
 export function isVoiceSupported(): boolean {
+  if (Platform.OS !== 'web') {
+    try {
+      return ExpoSpeechRecognitionModule.isRecognitionAvailable();
+    } catch {
+      return true;
+    }
+  }
   const scope = speechWindow();
   return Boolean(scope && (scope.SpeechRecognition || scope.webkitSpeechRecognition));
 }
@@ -75,10 +104,99 @@ export interface VoiceCapture {
 }
 
 /**
- * Starts a one-shot dictation session. Returns null on native or unsupported browsers,
- * where the caller should show the guided voice-prompt fallback instead.
+ * Starts a one-shot dictation session using native ExpoSpeechRecognition on
+ * Android/iOS and the Web Speech API in browsers.
  */
 export function startVoiceCapture(callbacks: VoiceCallbacks): VoiceCapture | null {
+  stopSpeaking();
+
+  if (Platform.OS !== 'web') {
+    let stopped = false;
+    let finalText = '';
+    const subscriptions: { remove: () => void }[] = [];
+
+    const cleanup = () => {
+      while (subscriptions.length) {
+        try {
+          subscriptions.pop()?.remove();
+        } catch {
+          // Ignore listener removal errors.
+        }
+      }
+    };
+
+    void (async () => {
+      try {
+        const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+        if (!perm.granted) {
+          callbacks.onError('Microphone permission is required for voice input. Allow it and try again.');
+          callbacks.onEnd?.();
+          return;
+        }
+        if (stopped) return;
+
+        subscriptions.push(
+          ExpoSpeechRecognitionModule.addListener('result', (event) => {
+            const transcript = event.results?.[0]?.transcript?.trim() ?? '';
+            if (!transcript) return;
+            if (event.isFinal) {
+              finalText = transcript;
+            }
+            callbacks.onPartial?.(transcript);
+          }),
+        );
+
+        subscriptions.push(
+          ExpoSpeechRecognitionModule.addListener('error', (event) => {
+            cleanup();
+            const msg =
+              event.error === 'no-speech'
+                ? 'I did not catch that. Try again a little closer to the mic.'
+                : event.error === 'not-allowed'
+                  ? 'Microphone permission was denied. Allow it in Settings and try again.'
+                  : event.message || 'Voice input stopped. You can try again or type it.';
+            callbacks.onError(msg);
+          }),
+        );
+
+        subscriptions.push(
+          ExpoSpeechRecognitionModule.addListener('end', () => {
+            cleanup();
+            if (!stopped && finalText.trim()) {
+              callbacks.onFinal(finalText.trim());
+            }
+            callbacks.onEnd?.();
+          }),
+        );
+
+        ExpoSpeechRecognitionModule.start({
+          lang: 'en-US',
+          interimResults: true,
+          continuous: false,
+        });
+      } catch (err) {
+        cleanup();
+        callbacks.onError(err instanceof Error ? err.message : 'Could not start voice recognition.');
+        callbacks.onEnd?.();
+      }
+    })();
+
+    return {
+      stop: () => {
+        stopped = true;
+        try {
+          ExpoSpeechRecognitionModule.stop();
+        } catch {
+          // Already stopped.
+        }
+        if (finalText.trim()) {
+          callbacks.onFinal(finalText.trim());
+        }
+        cleanup();
+      },
+    };
+  }
+
   const scope = speechWindow();
   const Recognition = scope?.SpeechRecognition ?? scope?.webkitSpeechRecognition;
   if (!Recognition) {

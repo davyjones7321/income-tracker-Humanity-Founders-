@@ -7,7 +7,9 @@ import type { OnboardingDraft, OnboardingStepId } from '@/services/onboarding';
 import {
   applyVoiceTranscript,
   isVoiceSupported,
+  speakPrompt,
   startVoiceCapture,
+  stopSpeaking,
   voicePromptForStep,
 } from '@/services/voice';
 import type { VoiceCapture } from '@/services/voice';
@@ -30,6 +32,7 @@ export function VoiceModeBar({ step, draft, onApply }: VoiceModeBarProps) {
   const [applied, setApplied] = useState<string[]>([]);
   const [appliedToForm, setAppliedToForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [muted, setMuted] = useState(false);
 
   const captureRef = useRef<VoiceCapture | null>(null);
   const draftRef = useRef(draft);
@@ -64,15 +67,28 @@ export function VoiceModeBar({ step, draft, onApply }: VoiceModeBarProps) {
     return () => loop.stop();
   }, [listening, pulse]);
 
+  useEffect(() => {
+    if (step === 6 || muted) {
+      stopSpeaking();
+      return;
+    }
+    speakPrompt(prompt);
+    return () => {
+      stopSpeaking();
+    };
+  }, [step, prompt, muted]);
+
   useEffect(
     () => () => {
       captureRef.current?.stop();
       captureRef.current = null;
+      stopSpeaking();
     },
     [],
   );
 
   const start = useCallback(() => {
+    stopSpeaking();
     captureRef.current?.stop();
     captureRef.current = null;
     setError(null);
@@ -182,6 +198,25 @@ export function VoiceModeBar({ step, draft, onApply }: VoiceModeBarProps) {
       <View style={styles.promptRow}>
         <Ionicons name="sparkles-outline" size={16} color={colors.lavender} />
         <Text style={styles.prompt}>{prompt}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={muted ? 'Unmute Nemo voice' : 'Mute Nemo voice'}
+          onPress={() => {
+            setMuted((prev) => {
+              const next = !prev;
+              if (next) stopSpeaking();
+              else speakPrompt(prompt);
+              return next;
+            });
+          }}
+          style={{ padding: 4 }}
+        >
+          <Ionicons
+            name={muted ? 'volume-mute-outline' : 'volume-high-outline'}
+            size={18}
+            color={colors.lavender}
+          />
+        </Pressable>
       </View>
 
       <View style={styles.micArea}>
