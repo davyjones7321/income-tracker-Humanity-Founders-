@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useIsFocused } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -154,6 +155,7 @@ export function Screen({
   footer,
 }: ScreenProps) {
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const isFocused = useIsFocused();
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -177,7 +179,11 @@ export function Screen({
   );
 
   return (
-    <SafeAreaView style={styles.screen} edges={edges}>
+    <SafeAreaView
+      style={[styles.screen, !isFocused && styles.hiddenScreen]}
+      pointerEvents={isFocused ? 'auto' : 'none'}
+      edges={edges}
+    >
       {ambient ? <AmbientBackdrop /> : null}
       <KeyboardAvoidingView
         style={styles.flex}
@@ -835,6 +841,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   fullWidth: { width: '100%' },
   screen: { flex: 1, backgroundColor: 'transparent' },
+  hiddenScreen: { opacity: 0 },
   screenContent: {
     flexGrow: 1,
     justifyContent: 'flex-start',
