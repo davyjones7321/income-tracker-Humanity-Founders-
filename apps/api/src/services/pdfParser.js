@@ -7,7 +7,7 @@ const MAX_TRANSACTIONS = 500;
 const MIN_TEXT_LENGTH = 20;
 
 const CATEGORY_RULES = [
-  { category: 'Income', pattern: /payroll|salary|direct dep|deposit|refund|interest paid|transfer in|zelle from|venmo from|wire from|payment received/i },
+  { category: 'Income', pattern: /payroll|salary|direct dep|deposit|refund|interest paid|transfer in|zelle.*from|venmo.*from|wire.*from|payment received/i },
   { category: 'Housing', pattern: /rent|mortgage|landlord|property mgmt|hoa/i },
   { category: 'Subscriptions', pattern: /netflix|spotify|hulu|disney|icloud|apple\.com|adobe|dropbox|youtube|membership/i },
   { category: 'Groceries', pattern: /whole foods|trader joe|safeway|kroger|grocery|market|aldi|costco|instacart/i },
