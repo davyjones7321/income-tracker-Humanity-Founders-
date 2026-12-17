@@ -18,35 +18,84 @@ const CATEGORY_RULES = [
   { category: 'Entertainment', pattern: /cinema|movie|theater|restaurant|doordash|grubhub|starbucks|coffee|concert|steam|bar\b/i },
 ];
 
-const DATE_PREFIX = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?)\s+/;
-const AMOUNT_SUFFIX = /(\(?\$?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?)\s*(CR|DR|DB)?\s*$/i;
+const MONTHS = {
+  jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4,
+  may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8,
+  sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12,
+};
+
+const DATE_PREFIX = /^(\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?|\d{1,2}[\s-][A-Za-z]{3,9}(?:[\s,-]+\d{2,4})?|[A-Za-z]{3,9}\s+\d{1,2}(?:,?\s+\d{2,4})?)(?:\s+|$)/;
+const AMOUNT_TOKEN = /(\(?[+-]?\$?-?\d{1,3}(?:,\d{3})*\.\d{2}\)?|\(?[+-]?\$?-?\d+\.\d{2}\)?)\s*(CR|DR|DB)?/i;
+const TRAILING_TWO_AMOUNTS = new RegExp(`(${AMOUNT_TOKEN.source})\\s+(${AMOUNT_TOKEN.source})\\s*$`, 'i');
+const AMOUNT_SUFFIX = new RegExp(`(${AMOUNT_TOKEN.source})\\s*$`, 'i');
+const SUMMARY_LINE = /\b(opening balance|closing balance|beginning balance|ending balance|previous balance|new balance|total deposits|total withdrawals|statement period|account summary|page \d+ of \d+)\b/i;
 
 const unreadable = (message) => new ApiError(422, message, 'statement_unreadable');
 
 const categoryFor = (description) =>
   CATEGORY_RULES.find((rule) => rule.pattern.test(description))?.category ?? 'Other';
 
+function parseStatementDate(raw) {
+  const cleaned = String(raw ?? '').trim().replace(/,/g, '');
+  let m = cleaned.match(/^(\d{1,2})[\s-]+([A-Za-z]{3,9})(?:[\s-]+(\d{2,4}))?$/);
+  if (m) {
+    const month = MONTHS[m[2].toLowerCase()];
+    if (!month) return null;
+    const day = Number(m[1]);
+    const year = m[3] ? (m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])) : new Date().getFullYear();
+    return normalizeDate(`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
+  }
+  m = cleaned.match(/^([A-Za-z]{3,9})\s+(\d{1,2})(?:\s+(\d{2,4}))?$/);
+  if (m) {
+    const month = MONTHS[m[1].toLowerCase()];
+    if (!month) return null;
+    const day = Number(m[2]);
+    const year = m[3] ? (m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])) : new Date().getFullYear();
+    return normalizeDate(`${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
+  }
+  return normalizeDate(raw);
+}
+
 function parseAmount(raw, marker) {
-  const negative = raw.startsWith('(') || raw.startsWith('-') || /^DR$/i.test(marker ?? '');
-  const cents = toCents(raw.replace(/[()$]/g, ''));
+  const negative = raw.startsWith('(') || raw.startsWith('-') || /^DR|DB$/i.test(marker ?? '');
+  const cents = toCents(raw.replace(/[()$+]/g, ''));
   if (cents === null) return null;
   return negative ? -Math.abs(cents) : cents;
 }
 
 function toTransaction(line) {
+  if (SUMMARY_LINE.test(line)) return null;
   const dateMatch = line.match(DATE_PREFIX);
   if (!dateMatch) return null;
-  const date = normalizeDate(dateMatch[1]);
+  const date = parseStatementDate(dateMatch[1]);
   if (!date) return null;
   const rest = line.slice(dateMatch[0].length).trim();
-  const amountMatch = rest.match(AMOUNT_SUFFIX);
-  if (!amountMatch) return null;
-  const amount = parseAmount(amountMatch[1], amountMatch[2]);
+  if (!rest) return null;
+
+  let amountRaw = null;
+  let marker = null;
+  let cutIndex = -1;
+
+  // Handle "DESCRIPTION  AMOUNT  RUNNING_BALANCE" rows by taking the transaction amount, not the balance.
+  const twoMatch = rest.match(TRAILING_TWO_AMOUNTS);
+  if (twoMatch) {
+    amountRaw = twoMatch[2];
+    marker = twoMatch[3];
+    cutIndex = twoMatch.index;
+  } else {
+    const oneMatch = rest.match(AMOUNT_SUFFIX);
+    if (!oneMatch) return null;
+    amountRaw = oneMatch[2];
+    marker = oneMatch[3];
+    cutIndex = oneMatch.index;
+  }
+
+  const amount = parseAmount(amountRaw, marker);
   if (!amount) return null;
-  const description = rest.slice(0, amountMatch.index).replace(/\s{2,}/g, ' ').trim();
+  const description = rest.slice(0, cutIndex).replace(/\s{2,}/g, ' ').trim();
   if (description.length < 2) return null;
   const category = categoryFor(description);
-  const credit = /^CR$/i.test(amountMatch[2] ?? '');
+  const credit = /^CR$/i.test(marker ?? '') || amountRaw.startsWith('+');
   const isIncome = credit || (amount > 0 && category === 'Income');
   return {
     date,
@@ -58,14 +107,84 @@ function toTransaction(line) {
 }
 
 export function extractTransactions(text) {
+  const rawLines = String(text ?? '')
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+
+  // Stitch lines where a date appears alone or without an amount on its own line.
+  const lines = [];
+  for (let i = 0; i < rawLines.length; i += 1) {
+    const cur = rawLines[i];
+    if (DATE_PREFIX.test(cur) && !AMOUNT_SUFFIX.test(cur) && i + 1 < rawLines.length && !DATE_PREFIX.test(rawLines[i + 1])) {
+      lines.push(`${cur} ${rawLines[i + 1]}`);
+      i += 1;
+    } else {
+      lines.push(cur);
+    }
+  }
+
   const transactions = [];
-  for (const rawLine of String(text ?? '').split(/\r?\n/)) {
-    const line = rawLine.replace(/\s+/g, ' ').trim();
-    if (!line || !DATE_PREFIX.test(line)) continue;
+  for (const line of lines) {
+    if (!DATE_PREFIX.test(line)) continue;
     const transaction = toTransaction(line);
     if (transaction) transactions.push(transaction);
   }
   return transactions;
+}
+
+async function extractWithAi(text) {
+  const apiKey = process.env.AI_API_KEY || process.env.OPENAI_API_KEY;
+  if (!apiKey) return [];
+  const endpoint = `${(process.env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '')}/chat/completions`;
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: process.env.AI_MODEL || 'gpt-4o-mini',
+        temperature: 0,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Extract bank/card statement transactions from the text. Return ONLY a JSON array of objects with keys: date (YYYY-MM-DD), description (string), amount (positive number), type ("income" or "expense"). Ignore opening/closing balances and summary totals. Return [] if none.',
+          },
+          { role: 'user', content: text.slice(0, 12000) },
+        ],
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) return [];
+    const payload = await response.json();
+    const raw = payload?.choices?.[0]?.message?.content?.trim() ?? '';
+    const jsonMatch = raw.match(/\[[\s\S]*\]/);
+    if (!jsonMatch) return [];
+    const parsed = JSON.parse(jsonMatch[0]);
+    if (!Array.isArray(parsed)) return [];
+    const results = [];
+    for (const row of parsed) {
+      const date = parseStatementDate(row?.date);
+      const amount = toCents(row?.amount);
+      const description = String(row?.description ?? '').trim();
+      if (!date || !amount || description.length < 2) continue;
+      const category = categoryFor(description);
+      const isIncome = row?.type === 'income' || category === 'Income';
+      results.push({
+        date,
+        description: description.slice(0, 120),
+        amount: Math.abs(amount),
+        type: isIncome ? 'income' : 'expense',
+        category: isIncome ? 'Income' : category,
+      });
+    }
+    return results;
+  } catch {
+    return [];
+  }
 }
 
 export async function parseStatement(buffer, filename = 'statement.pdf') {
@@ -84,7 +203,10 @@ export async function parseStatement(buffer, filename = 'statement.pdf') {
     throw unreadable('That PDF has no readable text. Export the statement directly from your bank and try again.');
   }
 
-  const allTransactions = extractTransactions(text);
+  let allTransactions = extractTransactions(text);
+  if (!allTransactions.length) {
+    allTransactions = await extractWithAi(text);
+  }
   if (!allTransactions.length) {
     throw unreadable('We found no transactions in that PDF. Make sure it is a bank or card statement.');
   }
