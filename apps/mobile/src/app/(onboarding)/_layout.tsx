@@ -8,7 +8,7 @@ export default function OnboardingLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: colors.paper },
+        contentStyle: { backgroundColor: 'transparent' },
         animation: 'fade',
       }}
     >
