@@ -1082,7 +1082,7 @@ export function createOrbScene(THREE, canvas, options) {
   var renderer = createRenderer(THREE, canvas);
   var scene = new THREE.Scene();
   var camera = new THREE.PerspectiveCamera(35, 1, 0.1, 40);
-  camera.position.set(0, 0.32, 4.35);
+  camera.position.set(0, 0.16, 4.75);
   camera.lookAt(0, 0, 0);
 
   var env = makeStudioEnvironment(THREE, renderer);

@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   eyebrow: { ...typography.label, color: colors.lavender, marginBottom: 4 },
   notice: { marginBottom: spacing.md },
   stage: { alignItems: 'center', gap: spacing.sm, marginBottom: spacing.lg, ...shadows.card },
-  readout: { alignItems: 'center' },
+  readout: { alignItems: 'center', marginTop: spacing.xs },
   percent: { ...typography.display, fontSize: 34, color: colors.ink },
   readoutLabel: { ...typography.caption, color: colors.inkMuted, textAlign: 'center' },
   formCard: { gap: spacing.sm, marginBottom: spacing.md },
