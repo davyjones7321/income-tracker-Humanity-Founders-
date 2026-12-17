@@ -170,14 +170,15 @@ export interface UploadFile {
 
 async function uploadStatement(file: UploadFile): Promise<{ statement: Statement }> {
   const formData = new FormData();
+  const safeName = file.name && /\.pdf$/i.test(file.name) ? file.name : `${file.name || 'statement'}.pdf`;
   if (Platform.OS === 'web') {
     const blob = file.file ?? (await (await fetch(file.uri)).blob());
-    formData.append('file', blob, file.name);
+    formData.append('file', blob, safeName);
   } else {
     formData.append('file', {
       uri: file.uri,
-      name: file.name,
-      type: file.mimeType ?? 'application/pdf',
+      name: safeName,
+      type: file.mimeType || 'application/pdf',
     } as unknown as Blob);
   }
   return request<{ statement: Statement }>('/api/statements/upload', {

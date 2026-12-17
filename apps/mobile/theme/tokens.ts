@@ -8,11 +8,11 @@ import type { TextStyle, ViewStyle } from 'react-native';
 export const colors = {
   paper: '#EFFAF7',
   paperDeep: '#E6F0FA',
-  surface: 'rgba(255, 255, 255, 0.10)',
-  surfaceMuted: 'rgba(255, 255, 255, 0.06)',
+  surface: 'transparent',
+  surfaceMuted: 'transparent',
   surfaceSunken: 'rgba(255, 255, 255, 0.04)',
-  border: 'rgba(30, 41, 59, 0.16)',
-  borderStrong: 'rgba(30, 41, 59, 0.28)',
+  border: 'rgba(30, 41, 59, 0.09)',
+  borderStrong: 'rgba(30, 41, 59, 0.18)',
   overlay: 'rgba(30, 41, 59, 0.45)',
 
   teal: '#00C9B7',
@@ -169,13 +169,10 @@ const webShadow = (value: string): ViewStyle => ({ boxShadow: value } as ViewSty
 
 export const shadows = {
   card: Platform.select<ViewStyle>({
-    web: webShadow('0 12px 32px rgba(30, 41, 59, 0.07), 0 2px 6px rgba(30, 41, 59, 0.04)'),
+    web: webShadow('none'),
     default: {
-      shadowColor: '#1E293B',
-      shadowOpacity: 0.08,
-      shadowRadius: 18,
-      shadowOffset: { width: 0, height: 9 },
-      elevation: 3,
+      elevation: 0,
+      shadowOpacity: 0,
     },
   }) as ViewStyle,
   lifted: Platform.select<ViewStyle>({

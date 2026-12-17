@@ -145,7 +145,7 @@ export default function GoalsScreen() {
     setError(null);
     try {
       const picked = await DocumentPicker.getDocumentAsync({
-        type: 'application/pdf',
+        type: ['application/pdf', '*/*'],
         copyToCacheDirectory: true,
       });
       if (picked.canceled || !picked.assets?.[0]) return;

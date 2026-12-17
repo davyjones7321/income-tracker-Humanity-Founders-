@@ -168,7 +168,7 @@ export function buildSceneHtml(bundle: string, options: SceneOptions): string {
     padding: 0;
     width: 100%;
     height: 100%;
-    background: ${PAPER};
+    background: transparent;
     overflow: hidden;
     touch-action: none;
     overscroll-behavior: none;
@@ -180,6 +180,7 @@ export function buildSceneHtml(bundle: string, options: SceneOptions): string {
     display: block;
     width: 100%;
     height: 100%;
+    background: transparent;
     touch-action: none;
     outline: none;
   }

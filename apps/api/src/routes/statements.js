@@ -17,7 +17,11 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, callback) => {
-    const isPdf = file.mimetype === 'application/pdf' || /\.pdf$/i.test(file.originalname);
+    const isPdf =
+      file.mimetype === 'application/pdf' ||
+      file.mimetype === 'application/x-pdf' ||
+      file.mimetype === 'application/octet-stream' ||
+      /\.pdf$/i.test(file.originalname || '');
     callback(isPdf ? null : new ApiError(400, 'Upload a PDF bank statement.', 'invalid_file_type'), isPdf);
   },
 });
