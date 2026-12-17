@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as FileSystem from 'expo-file-system/legacy';
 import { Platform } from 'react-native';
 
 import type {
@@ -211,7 +212,12 @@ async function uploadStatement(file: UploadFile): Promise<{ statement: Statement
     });
   }
 
-  const dataBase64 = await readUriAsBase64(file.uri);
+  let dataBase64: string;
+  try {
+    dataBase64 = await FileSystem.readAsStringAsync(file.uri, { encoding: 'base64' });
+  } catch {
+    dataBase64 = await readUriAsBase64(file.uri);
+  }
   return request<{ statement: Statement }>('/api/statements/upload', {
     method: 'POST',
     body: { filename: safeName, dataBase64 },

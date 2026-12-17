@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
+  Easing,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -40,6 +42,41 @@ export type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 /* ------------------------------------------------------------------ */
 
 export function AmbientBackdrop() {
+  const drift1 = useRef(new Animated.Value(0)).current;
+  const drift2 = useRef(new Animated.Value(0)).current;
+  const drift3 = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const loop = (val: Animated.Value, duration: number) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(val, {
+            toValue: 1,
+            duration,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+          Animated.timing(val, {
+            toValue: 0,
+            duration,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+        ]),
+      );
+    const a1 = loop(drift1, 6500);
+    const a2 = loop(drift2, 8200);
+    const a3 = loop(drift3, 7400);
+    a1.start();
+    a2.start();
+    a3.start();
+    return () => {
+      a1.stop();
+      a2.stop();
+      a3.stop();
+    };
+  }, [drift1, drift2, drift3]);
+
   return (
     <View
       pointerEvents="none"
@@ -48,14 +85,53 @@ export function AmbientBackdrop() {
         Platform.OS === 'web'
           ? ({
               backgroundImage:
-                'radial-gradient(circle at 15% 15%, rgba(0, 201, 183, 0.26) 0%, transparent 45%), radial-gradient(circle at 85% 25%, rgba(139, 92, 246, 0.24) 0%, transparent 45%), radial-gradient(circle at 30% 85%, rgba(245, 158, 11, 0.22) 0%, transparent 50%)',
+                'radial-gradient(circle at 15% 15%, rgba(0, 201, 183, 0.22) 0%, transparent 45%), radial-gradient(circle at 85% 25%, rgba(139, 92, 246, 0.20) 0%, transparent 45%), radial-gradient(circle at 30% 85%, rgba(245, 158, 11, 0.18) 0%, transparent 50%)',
             } as ViewStyle)
           : null,
       ]}
     >
-      <View style={[styles.blob, styles.blobTeal]} />
-      <View style={[styles.blob, styles.blobLavender]} />
-      <View style={[styles.blob, styles.blobAmber]} />
+      <Animated.View
+        style={[
+          styles.blob,
+          styles.blobTeal,
+          {
+            transform: [
+              { translateX: drift1.interpolate({ inputRange: [0, 1], outputRange: [-18, 42] }) },
+              { translateY: drift1.interpolate({ inputRange: [0, 1], outputRange: [-10, 36] }) },
+              { scale: drift1.interpolate({ inputRange: [0, 1], outputRange: [0.95, 1.12] }) },
+            ],
+            opacity: drift1.interpolate({ inputRange: [0, 1], outputRange: [0.75, 1] }),
+          },
+        ]}
+      />
+      <Animated.View
+        style={[
+          styles.blob,
+          styles.blobLavender,
+          {
+            transform: [
+              { translateX: drift2.interpolate({ inputRange: [0, 1], outputRange: [20, -45] }) },
+              { translateY: drift2.interpolate({ inputRange: [0, 1], outputRange: [30, -28] }) },
+              { scale: drift2.interpolate({ inputRange: [0, 1], outputRange: [1.08, 0.92] }) },
+            ],
+            opacity: drift2.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }),
+          },
+        ]}
+      />
+      <Animated.View
+        style={[
+          styles.blob,
+          styles.blobAmber,
+          {
+            transform: [
+              { translateX: drift3.interpolate({ inputRange: [0, 1], outputRange: [-12, 48] }) },
+              { translateY: drift3.interpolate({ inputRange: [0, 1], outputRange: [18, -32] }) },
+              { scale: drift3.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1.1] }) },
+            ],
+            opacity: drift3.interpolate({ inputRange: [0, 1], outputRange: [0.65, 0.95] }),
+          },
+        ]}
+      />
     </View>
   );
 }
@@ -764,7 +840,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     paddingHorizontal: layout.screenPadding,
     paddingTop: spacing.lg,
-    paddingBottom: spacing.xxxl,
+    paddingBottom: 96,
   },
   contentWidth: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
   footer: {

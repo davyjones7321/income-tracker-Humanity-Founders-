@@ -165,7 +165,7 @@ export default function GoalsScreen() {
       }
       await loadAll();
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : 'PDF upload failed.');
+      setError(caught instanceof Error ? caught.message : 'PDF upload failed.');
     } finally {
       setUploading(false);
     }
