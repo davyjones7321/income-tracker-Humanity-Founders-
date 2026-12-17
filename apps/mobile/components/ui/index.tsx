@@ -41,7 +41,18 @@ export type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
 export function AmbientBackdrop() {
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View
+      pointerEvents="none"
+      style={[
+        StyleSheet.absoluteFill,
+        Platform.OS === 'web'
+          ? ({
+              backgroundImage:
+                'radial-gradient(circle at 15% 15%, rgba(0, 201, 183, 0.26) 0%, transparent 45%), radial-gradient(circle at 85% 25%, rgba(139, 92, 246, 0.24) 0%, transparent 45%), radial-gradient(circle at 30% 85%, rgba(245, 158, 11, 0.22) 0%, transparent 50%)',
+            } as ViewStyle)
+          : null,
+      ]}
+    >
       <View style={[styles.blob, styles.blobTeal]} />
       <View style={[styles.blob, styles.blobLavender]} />
       <View style={[styles.blob, styles.blobAmber]} />
@@ -764,28 +775,28 @@ const styles = StyleSheet.create({
   },
   blob: { position: 'absolute', borderRadius: 999 },
   blobTeal: {
-    width: 340,
-    height: 340,
-    top: -150,
-    left: -110,
-    backgroundColor: colors.tealTint,
-    opacity: 0.9,
+    width: 380,
+    height: 380,
+    top: -110,
+    left: -90,
+    backgroundColor: 'rgba(0, 201, 183, 0.28)',
+    opacity: 1,
   },
   blobLavender: {
-    width: 320,
-    height: 320,
-    top: 90,
-    right: -170,
-    backgroundColor: colors.lavenderTint,
-    opacity: 0.85,
+    width: 360,
+    height: 360,
+    top: 140,
+    right: -130,
+    backgroundColor: 'rgba(139, 92, 246, 0.24)',
+    opacity: 1,
   },
   blobAmber: {
-    width: 260,
-    height: 260,
-    bottom: -90,
-    left: -80,
-    backgroundColor: colors.amberTint,
-    opacity: 0.35,
+    width: 340,
+    height: 340,
+    bottom: -80,
+    left: -70,
+    backgroundColor: 'rgba(245, 158, 11, 0.22)',
+    opacity: 1,
   },
   card: {
     backgroundColor: colors.surface,
@@ -867,14 +878,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
     minHeight: 54,
     paddingHorizontal: spacing.lg,
   },
-  inputShellFocused: { borderColor: colors.teal, backgroundColor: 'rgba(255, 255, 255, 0.34)' },
+  inputShellFocused: { borderColor: colors.teal, backgroundColor: 'rgba(255, 255, 255, 0.18)' },
   inputShellError: { borderColor: colors.coral },
   input: {
     flex: 1,

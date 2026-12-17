@@ -6,31 +6,31 @@ import type { TextStyle, ViewStyle } from 'react-native';
  * Warm paper canvas, white cards, bioluminescent teal, soft lavender and amber.
  */
 export const colors = {
-  paper: '#FFFCF8',
-  paperDeep: '#FBF6EE',
-  surface: 'rgba(255, 255, 255, 0.22)',
-  surfaceMuted: 'rgba(255, 255, 255, 0.14)',
-  surfaceSunken: 'rgba(255, 255, 255, 0.10)',
-  border: 'rgba(30, 41, 59, 0.12)',
-  borderStrong: 'rgba(30, 41, 59, 0.22)',
+  paper: '#EFFAF7',
+  paperDeep: '#E6F0FA',
+  surface: 'rgba(255, 255, 255, 0.10)',
+  surfaceMuted: 'rgba(255, 255, 255, 0.06)',
+  surfaceSunken: 'rgba(255, 255, 255, 0.04)',
+  border: 'rgba(30, 41, 59, 0.16)',
+  borderStrong: 'rgba(30, 41, 59, 0.28)',
   overlay: 'rgba(30, 41, 59, 0.45)',
 
   teal: '#00C9B7',
   tealDeep: '#00786C',
   tealSoft: '#8FE9DF',
-  tealTint: 'rgba(0, 201, 183, 0.13)',
+  tealTint: 'rgba(0, 201, 183, 0.18)',
 
   lavender: '#8B5CF6',
   lavenderSoft: '#B69CFF',
-  lavenderTint: 'rgba(139, 92, 246, 0.12)',
+  lavenderTint: 'rgba(139, 92, 246, 0.18)',
 
   amber: '#F59E0B',
   amberSoft: '#FFD966',
-  amberTint: 'rgba(245, 158, 11, 0.12)',
+  amberTint: 'rgba(245, 158, 11, 0.18)',
 
   coral: '#EF4444',
   coralSoft: '#FF829E',
-  coralTint: 'rgba(239, 68, 68, 0.12)',
+  coralTint: 'rgba(239, 68, 68, 0.18)',
 
   ink: '#1E293B',
   inkMuted: '#64748B',
