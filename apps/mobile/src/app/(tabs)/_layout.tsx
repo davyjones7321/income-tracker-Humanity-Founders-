@@ -12,6 +12,7 @@ export const unstable_settings = {
 export default function TabsLayout() {
   return (
     <Tabs
+      detachInactiveScreens
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.tealDeep,
