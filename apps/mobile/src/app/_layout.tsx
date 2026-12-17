@@ -4,6 +4,7 @@ import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AmbientBackdrop } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { colors } from '@/theme/tokens';
 
@@ -41,11 +42,12 @@ function RootNavigator() {
   }, [status, user?.onboardingCompleted, pathname, router]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+    <View style={{ flex: 1, backgroundColor: colors.paper, overflow: 'hidden' }}>
+      <AmbientBackdrop />
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: colors.paper },
+          contentStyle: { backgroundColor: 'transparent' },
           animation: 'fade',
         }}
       >

@@ -150,7 +150,7 @@ export function Screen({
   scroll = true,
   contentStyle,
   edges = ['top', 'bottom'],
-  ambient = true,
+  ambient = false,
   footer,
 }: ScreenProps) {
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -834,13 +834,13 @@ export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   fullWidth: { width: '100%' },
-  screen: { flex: 1, backgroundColor: colors.paper, overflow: 'hidden' },
+  screen: { flex: 1, backgroundColor: 'transparent' },
   screenContent: {
     flexGrow: 1,
     justifyContent: 'flex-start',
     paddingHorizontal: layout.screenPadding,
     paddingTop: spacing.lg,
-    paddingBottom: 96,
+    paddingBottom: spacing.xxxl,
   },
   contentWidth: { width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
   footer: {

@@ -17,18 +17,13 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.tealDeep,
         tabBarInactiveTintColor: colors.inkFaint,
         tabBarStyle: {
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(255, 255, 255, 0.14)',
+          backgroundColor: 'transparent',
           borderTopColor: 'rgba(30, 41, 59, 0.08)',
           borderTopWidth: 1,
           elevation: 0,
           height: Platform.OS === 'ios' ? layout.tabBarHeight + 18 : layout.tabBarHeight,
           paddingTop: 7,
           paddingBottom: Platform.OS === 'ios' ? 18 : 9,
-          ...(Platform.OS === 'web' ? ({ backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' } as object) : {}),
         },
         tabBarLabelStyle: {
           fontFamily,
@@ -37,7 +32,7 @@ export default function TabsLayout() {
           letterSpacing: 0.1,
         },
         tabBarItemStyle: { paddingVertical: 2 },
-        sceneStyle: { backgroundColor: colors.paper },
+        sceneStyle: { backgroundColor: 'transparent' },
       }}
     >
       <Tabs.Screen
