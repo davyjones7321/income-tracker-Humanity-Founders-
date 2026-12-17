@@ -34,19 +34,31 @@ const ownedStatement = (id, userId) => {
 
 router.post(
   '/upload',
-  upload.single('file'),
+  (req, res, next) => {
+    if (req.is('application/json')) return next();
+    return upload.single('file')(req, res, next);
+  },
   ah(async (req, res) => {
-    if (!req.file) throw new ApiError(400, 'Attach a PDF bank statement in the file field', 'missing_file');
+    let buffer = req.file?.buffer ?? null;
+    let filename = req.file?.originalname || 'statement.pdf';
+
+    if (!buffer && req.body?.dataBase64) {
+      buffer = Buffer.from(String(req.body.dataBase64), 'base64');
+      filename = String(req.body.filename || 'statement.pdf');
+    }
+
+    if (!buffer || buffer.length === 0) {
+      throw new ApiError(400, 'Attach a PDF bank statement in the file field', 'missing_file');
+    }
 
     const statementId = uid();
-    const filename = req.file.originalname || 'statement.pdf';
     run(
       'INSERT INTO statements (id, user_id, filename, status, summary_json, error_message, created_at) VALUES (?, ?, ?, ?, NULL, NULL, ?)',
       [statementId, req.userId, filename, 'processing', now()],
     );
 
     try {
-      const summary = await parseStatement(req.file.buffer, filename);
+      const summary = await parseStatement(buffer, filename);
       run('UPDATE statements SET status = ?, summary_json = ? WHERE id = ?', [
         'extracted',
         JSON.stringify(summary),

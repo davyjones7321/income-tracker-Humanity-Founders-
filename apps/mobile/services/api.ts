@@ -129,10 +129,11 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
       body: formData ?? (body === undefined ? undefined : JSON.stringify(body)),
       signal,
     });
-  } catch {
+  } catch (err) {
+    const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
     throw new ApiError(
       0,
-      `Nemo cannot reach the API at ${API_BASE_URL}. Start the server and try again.`,
+      `Nemo cannot reach the API at ${API_BASE_URL}${detail}. Start the server and try again.`,
       'network_error',
     );
   }
@@ -168,22 +169,52 @@ export interface UploadFile {
   file?: File | null;
 }
 
+function readUriAsBase64(uri: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.onload = () => {
+      try {
+        const bytes = new Uint8Array(xhr.response as ArrayBuffer);
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+        let out = '';
+        for (let i = 0; i < bytes.length; i += 3) {
+          const b0 = bytes[i] ?? 0;
+          const b1 = bytes[i + 1] ?? 0;
+          const b2 = bytes[i + 2] ?? 0;
+          const n = (b0 << 16) | (b1 << 8) | b2;
+          out += chars[(n >> 18) & 63];
+          out += chars[(n >> 12) & 63];
+          out += i + 1 < bytes.length ? chars[(n >> 6) & 63] : '=';
+          out += i + 2 < bytes.length ? chars[n & 63] : '=';
+        }
+        resolve(out);
+      } catch (error) {
+        reject(error);
+      }
+    };
+    xhr.onerror = () => reject(new Error('Could not read selected PDF file'));
+    xhr.open('GET', uri, true);
+    xhr.responseType = 'arraybuffer';
+    xhr.send();
+  });
+}
+
 async function uploadStatement(file: UploadFile): Promise<{ statement: Statement }> {
-  const formData = new FormData();
   const safeName = file.name && /\.pdf$/i.test(file.name) ? file.name : `${file.name || 'statement'}.pdf`;
   if (Platform.OS === 'web') {
+    const formData = new FormData();
     const blob = file.file ?? (await (await fetch(file.uri)).blob());
     formData.append('file', blob, safeName);
-  } else {
-    formData.append('file', {
-      uri: file.uri,
-      name: safeName,
-      type: file.mimeType || 'application/pdf',
-    } as unknown as Blob);
+    return request<{ statement: Statement }>('/api/statements/upload', {
+      method: 'POST',
+      formData,
+    });
   }
+
+  const dataBase64 = await readUriAsBase64(file.uri);
   return request<{ statement: Statement }>('/api/statements/upload', {
     method: 'POST',
-    formData,
+    body: { filename: safeName, dataBase64 },
   });
 }
 
